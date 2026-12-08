@@ -1,11 +1,23 @@
 # Pub System – digitální objednávkový systém pro hospodu
 
+## Účel
+
+Host objedná na tabletu u stolu, objednávka se přes HTTP předá aplikaci obsluhy a každá změna stavu se
+webhookem vrátí zpět a přes WebSocket se hned ukáže na tabletu daného stolu.
+
+## Dokumentace rozhraní
+
+- [Kontrakt mezi aplikacemi](websocket/docs/contract.md) – endpointy, payloady, HMAC podpis, nedostupnost druhé strany
+- [WebSocket zprávy](websocket/docs/websocket.md) – typy zpráv, autorizace, heartbeat, znovupřipojení
+- [Netriviální mechaniky tabletů](websocket/docs/mechanics.md) – fronta s opakováním, deduplikace, verzování, výpočet ceny
+- [API obsluhy](webhook/docs/api.md) a [mechaniky obsluhy](webhook/docs/mechanics.md) – stavový automat, doručování webhooků
+
 ## Čí je která složka
 
 | Složka | Skupina | Co to je | Port | Stav |
 |---|---|---|---|---|
 | [`websocket/`](websocket/) | **WebSocket** | tablety u stolů | 3001 | hotovo v rozsahu zadání |
-| [`webhook/`](webhook/) | **Webhook** | aplikace obsluhy | 3000 | jen kostra, dokončuje tato skupina ([TODO](webhook/TODO.md)) |
+| [`webhook/`](webhook/) | **Webhook** | aplikace obsluhy | 3000 | hotovo ([návod](webhook/README.md)) |
 
 Každá skupina upravuje jen svou složku. Společný je pouze kontrakt `docs/contract.md` – je v obou složkách,
 změny si domluvte a upravte obě kopie.
@@ -39,7 +51,8 @@ npm run tables      # odkazy pro tablety
 npm start           # do pár sekund vypíše „partner nalezen na http://…“
 ```
 
-Zkouška: na tabletu objednejte a na počítači Webhook skupiny spusťte `npm run status -- last delivering`.
+Zkouška: na tabletu objednejte, na počítači Webhook skupiny otevřete `http://localhost:3000`, přihlaste se PINem
+obsluhy (`STAFF_PIN` v `webhook/.env`) a posouvejte stav objednávky.
 
 ## Když se nenajdou
 

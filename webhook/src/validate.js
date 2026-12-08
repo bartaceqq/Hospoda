@@ -1,7 +1,7 @@
 // Základní validace příchozích událostí podle docs/contract.md.
 // Vrací pole chybových hlášek (prázdné = v pořádku).
 
-const STATUSES = ['pending', 'accepted', 'preparing', 'ready', 'delivering', 'delivered', 'cancelled'];
+const { STATUSES } = require('./status-machine');
 
 function envelopeErrors(body, eventType) {
     const errors = [];

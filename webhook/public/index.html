@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1c1b19">
+    <title>PubSys – rozhraní obsluhy</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/fonts/barlow-condensed/500.css">
+    <link rel="stylesheet" href="/fonts/barlow-condensed/600.css">
+    <link rel="stylesheet" href="/fonts/source-sans-3/400.css">
+    <link rel="stylesheet" href="/fonts/source-sans-3/600.css">
+    <link rel="stylesheet" href="/css/app.css">
+    <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+
+<div class="staff-app" id="app" hidden>
+    <header class="topbar">
+        <div class="brand">
+            <img src="/img/logo.svg" alt="" width="36" height="36">
+            <div>
+                <div class="brand-name">PubSys</div>
+                <div class="brand-sub">Obsluha</div>
+            </div>
+        </div>
+
+        <nav class="tabs" role="tablist" aria-label="Sekce obsluhy">
+            <button class="tab" role="tab" data-view="board" aria-selected="true" type="button">
+                <span class="icon" data-icon="board"></span>
+                <span>Objednávky</span>
+                <span class="badge" id="badgeOrders" hidden>0</span>
+            </button>
+            <button class="tab" role="tab" data-view="calls" aria-selected="false" type="button">
+                <span class="icon" data-icon="bell"></span>
+                <span>Přivolání</span>
+                <span class="badge badge-urgent" id="badgeCalls" hidden>0</span>
+            </button>
+            <button class="tab" role="tab" data-view="webhooks" aria-selected="false" type="button">
+                <span class="icon" data-icon="webhook"></span>
+                <span>Webhooky</span>
+                <span class="badge badge-danger" id="badgeWebhooks" hidden>0</span>
+            </button>
+            <button class="tab" role="tab" data-view="stats" aria-selected="false" type="button">
+                <span class="icon" data-icon="chart"></span>
+                <span>Statistiky</span>
+            </button>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="connection" id="connection" data-state="connecting" title="Živé připojení k serveru">
+                <span class="dot"></span><span class="label">Připojování…</span>
+            </div>
+            <button class="btn btn-quiet btn-compact" id="refreshBtn" type="button" title="Obnovit data">
+                <span class="icon" data-icon="refresh"></span><span class="btn-label">Obnovit</span>
+            </button>
+            <button class="btn btn-quiet btn-compact" id="logoutBtn" type="button" title="Odhlásit obsluhu">
+                <span class="icon" data-icon="logout"></span><span class="btn-label">Odhlásit</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Rychlá lišta nevyřízených přivolání nad tabulí objednávek -->
+    <section class="calls-strip" id="callsStrip" hidden aria-live="polite"></section>
+
+    <!-- 1. Tabule objednávek -->
+    <main class="view view-board" id="boardView">
+        <div class="toolbar">
+            <div class="segmented" role="group" aria-label="Filtr stanice">
+                <button class="seg-btn" data-station="all" aria-pressed="true" type="button">
+                    <span class="icon" data-icon="all"></span><span>Vše</span><span class="seg-count" id="countAll">0</span>
+                </button>
+                <button class="seg-btn" data-station="bar" aria-pressed="false" type="button">
+                    <span class="icon" data-icon="beer"></span><span>Bar</span><span class="seg-count" id="countBar">0</span>
+                </button>
+                <button class="seg-btn" data-station="kitchen" aria-pressed="false" type="button">
+                    <span class="icon" data-icon="plate"></span><span>Kuchyně</span><span class="seg-count" id="countKitchen">0</span>
+                </button>
+            </div>
+
+            <label class="search">
+                <span class="icon" data-icon="search"></span>
+                <input id="searchInput" type="search" placeholder="Hledat stůl, položku nebo poznámku…" autocomplete="off">
+            </label>
+
+            <label class="toggle">
+                <input id="showFinished" type="checkbox">
+                <span>Dokončené a zrušené</span>
+            </label>
+        </div>
+
+        <div class="board" id="orderBoard" aria-live="polite"></div>
+    </main>
+
+    <!-- 2. Přivolání obsluhy -->
+    <main class="view" id="callsView" hidden></main>
+
+    <!-- 3. Historie doručování webhooků -->
+    <main class="view" id="webhooksView" hidden></main>
+
+    <!-- 4. Statistiky -->
+    <main class="view" id="statsView" hidden></main>
+</div>
+
+<!-- Přihlašovací obrazovka (STAFF_PIN) -->
+<div class="lock" id="loginScreen">
+    <form class="lock-box" id="loginForm" autocomplete="off">
+        <img src="/img/logo.svg" alt="" width="56" height="56">
+        <h1>PubSys – Obsluha</h1>
+        <p>Zadejte PIN personálu pro přístup k objednávkám.</p>
+
+        <input class="pin-input" id="pinInput" type="password" inputmode="numeric" placeholder="PIN obsluhy" required autofocus>
+        <p class="login-error" id="loginError" hidden></p>
+
+        <div class="keypad" id="keypad" aria-label="Číselná klávesnice">
+            <button type="button" data-key="1">1</button>
+            <button type="button" data-key="2">2</button>
+            <button type="button" data-key="3">3</button>
+            <button type="button" data-key="4">4</button>
+            <button type="button" data-key="5">5</button>
+            <button type="button" data-key="6">6</button>
+            <button type="button" data-key="7">7</button>
+            <button type="button" data-key="8">8</button>
+            <button type="button" data-key="9">9</button>
+            <button type="button" data-key="clear" class="key-muted">Smazat</button>
+            <button type="button" data-key="0">0</button>
+            <button type="button" data-key="back" class="key-muted" aria-label="Zpět">
+                <span class="icon" data-icon="backspace"></span>
+            </button>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Přihlásit se</button>
+    </form>
+</div>
+
+<div class="toasts" id="toasts" aria-live="assertive"></div>
+</body>
+</html>
